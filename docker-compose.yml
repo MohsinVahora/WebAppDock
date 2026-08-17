@@ -1,0 +1,38 @@
+networks:
+  docker_app:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: "172.16.238.0/24"
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-CU12-ubuntu-22.04
+    environment:
+      SA_PASSWORD: "${SA_PASSWORD}"
+      ACCEPT_EULA: "Y"
+    networks:
+      docker_app:
+        ipv4_address: 172.16.238.2    
+    ports:
+       - "5020:1433" 
+    volumes:
+       - c:/docker/databases:/var/opt/mssql/data
+
+  webappdocker:
+    image: ${DOCKER_REGISTRY-}webappdocker
+    build:
+      context: .
+      dockerfile: WebAppDocker/Dockerfile
+    depends_on:
+      - db
+    environment:
+      DB_CONNECTION: "data source=db,1433; initial catalog=MyDb;persist security info=True;user id=sa;password=${SA_PASSWORD};TrustServerCertificate=True"
+      WAIT_HOSTS: "db:1433"
+      WAIT_HOSTS_TIMEOUT: "300"
+    networks:
+      docker_app:
+        ipv4_address: 172.16.238.3
+    ports:
+      - "5000:8080"
+      - "5001:8081"

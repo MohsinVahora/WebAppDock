@@ -1,0 +1,14 @@
+# Visual Studio / .NET build artifacts
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.dbmdl
+
+# Secrets
+*.env
+
+# Misc
+*.log
+node_modules/
